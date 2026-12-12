@@ -131,3 +131,26 @@ all.config
 
 # Kdevelop4
 *.kdev4
+
+#
+# Build-time integration artifacts (Zyte Kernel build.sh --ci-integrate)
+#
+# The kernel tree stays pristine: the root implementation, SUSFS and NoMount
+# are integrated at build time by the build repo, never committed here.
+# These are the paths that integration creates:
+#
+#   BakaSU/                  cloned root implementation
+#   NoMount/                 cloned NoMount
+#   drivers/kernelsu         symlink -> ../BakaSU/kernel
+#   fs/nomount               symlink -> ../NoMount/kernel/src
+#   fs/susfs.c               SUSFS core (created by the SUSFS patch)
+#   include/linux/susfs.h    SUSFS header (created by the SUSFS patch)
+#   include/linux/susfs_def.h
+#
+/BakaSU/
+/NoMount/
+/drivers/kernelsu
+/fs/nomount
+/fs/susfs.c
+/include/linux/susfs.h
+/include/linux/susfs_def.h
