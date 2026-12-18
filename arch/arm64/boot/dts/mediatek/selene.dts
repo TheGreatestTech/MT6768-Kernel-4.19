@@ -381,6 +381,19 @@
 };
 /*K19A WXYFB-996 K19A charger bring up by miaozhichao at 2021/3/20 end*/
 
+/*
+ * selene uses a WUSB3801 Type-C port controller on i2c5 @0x60. Its INT_N is
+ * wired to GPIO 41 - the same pin the fusb302/fusb303 nodes above use - but
+ * the generic mt6370 Type-C node that the TCPC driver reads points at GPIO
+ * 24, which is not connected on this board (it idles low with a pull-down).
+ * Watching the wrong pin meant attach/detach interrupts were never seen, so
+ * USB OTG never switched to host mode.
+ */
+&mt6370_typec {
+	mt6370pd,intr_gpio = <&pio 41 0x0>;
+	mt6370pd,intr_gpio_num = <41>;
+};
+
 &i2c7 {
 	smb1351-charger@55 {
 		compatible = "qcom,smb1351_charger";
