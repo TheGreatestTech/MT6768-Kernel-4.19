@@ -586,6 +586,19 @@ static int mtk_usb_extcon_probe(struct platform_device *pdev)
 
 	extcon->dev = dev;
 
+#ifdef CONFIG_TCPC_CLASS
+	/*
+	 * The Type-C port controller registers the "type_c_port0" device from
+	 * its i2c driver, which may probe after this platform device. Without
+	 * its notifier the Type-C attach never reaches the role switch, so
+	 * wait for the TCPC instead of silently carrying on without it.
+	 */
+	if (!tcpc_dev_get_by_name("type_c_port0")) {
+		dev_info(dev, "tcpc device not ready, defer\n");
+		return -EPROBE_DEFER;
+	}
+#endif
+
 	/* extcon */
 	extcon->edev = devm_extcon_dev_allocate(dev, usb_extcon_cable);
 	if (IS_ERR(extcon->edev)) {
