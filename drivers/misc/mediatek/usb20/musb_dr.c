@@ -106,6 +106,15 @@ static void mt_usb_set_mailbox(struct otg_switch_mtk *otg_sx,
 		mt_usb_set_vbus(otg_sx, 1);
 		musb->is_ready = true;
 		otg_sx->sw_state |= MUSB_ID_GROUND;
+		/*
+		 * Host mode is driven by the extcon role switch, so the generic
+		 * OTG state machine never runs. musb_port_reset() refuses to
+		 * reset the port unless the state is A_HOST (it bails out on
+		 * B_IDLE, which is what the state was left at), so without this
+		 * a Type-C host attach gives VBUS but the device is never
+		 * enumerated.
+		 */
+		musb->xceiv->otg->state = OTG_STATE_A_HOST;
 		mt_usb_host_connect(0);
 		break;
 	case MUSB_ID_FLOAT:
